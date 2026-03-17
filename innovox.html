@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InnōVox — Where Ideas Meet AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    * { box-sizing: border-box; }
+    .font-sora { font-family: 'Sora', sans-serif; }
+    .font-mono { font-family: 'Space Mono', monospace; }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translateY(40px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.15); }
+      50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.3); }
+    }
+    @keyframes slide-in-left {
+      0% { opacity: 0; transform: translateX(-30px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes count-pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    .anim-float { animation: float-up 0.7s ease-out both; }
+    .anim-float-d1 { animation: float-up 0.7s ease-out 0.1s both; }
+    .anim-float-d2 { animation: float-up 0.7s ease-out 0.2s both; }
+    .anim-float-d3 { animation: float-up 0.7s ease-out 0.3s both; }
+    .anim-float-d4 { animation: float-up 0.7s ease-out 0.4s both; }
+    .anim-float-d5 { animation: float-up 0.7s ease-out 0.5s both; }
+    .anim-float-d6 { animation: float-up 0.7s ease-out 0.6s both; }
+    .anim-slide { animation: slide-in-left 0.6s ease-out both; }
+    .glow-card { animation: pulse-glow 3s ease-in-out infinite; }
+    .count-bump { animation: count-pulse 0.3s ease-out; }
+
+    .gradient-bg {
+      background: #181818;
+    }
+    .grid-overlay {
+      background-image:
+        linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .text-gradient {
+      background: linear-gradient(135deg, #00ff88, #00d4ff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .border-glow {
+      border: 1px solid rgba(0,255,136,0.15);
+    }
+    .border-glow:hover {
+      border-color: rgba(0,255,136,0.4);
+    }
+    .nav-blur {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(10,10,10,0.8);
+    }
+    .card-surface {
+      background: linear-gradient(145deg, rgba(20,25,35,0.9), rgba(15,18,25,0.95));
+    }
+    .tag-chip {
+      background: rgba(0,255,136,0.08);
+      border: 1px solid rgba(0,255,136,0.2);
+      color: #00ff88;
+    }
+    .reward-chip {
+      background: rgba(167,139,250,0.1);
+      border: 1px solid rgba(167,139,250,0.25);
+      color: #a78bfa;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00ff88, #00cc6a);
+      color: #0a0a0a;
+      font-weight: 700;
+      transition: all 0.25s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,255,136,0.3);
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(0,255,136,0.3);
+      color: #00ff88;
+      transition: all 0.25s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(0,255,136,0.08);
+      border-color: #00ff88;
+    }
+    .vote-btn {
+      transition: all 0.2s ease;
+    }
+    .vote-btn:hover {
+      transform: scale(1.1);
+    }
+    .vote-btn.voted {
+      color: #00ff88;
+      text-shadow: 0 0 10px rgba(0,255,136,0.5);
+    }
+    .step-number {
+      background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(0,212,255,0.1));
+      border: 1px solid rgba(0,255,136,0.3);
+    }
+    .product-card {
+      transition: all 0.3s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 20px;
+      border-radius: 10px;
+      color: #0a0a0a;
+      font-weight: 600;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateX(40px);
+      animation: float-up 0.4s ease-out forwards;
+    }
+    .toast-success { background: #00ff88; }
+    .toast-info { background: #00d4ff; }
+    .tab-active {
+      color: #00ff88;
+      border-bottom: 2px solid #00ff88;
+    }
+    .modal-overlay {
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,255,136,0.2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0,255,136,0.4); }
+  </style>
+ </head>
+ <body class="h-full">
+  <div id="app-root" class="h-full w-full gradient-bg grid-overlay overflow-auto font-sora text-gray-200">
+   <!-- TOAST CONTAINER -->
+   <div class="toast-container" id="toast-container"></div>
+
+   <!-- NAV -->
+   <nav class="nav-blur fixed top-0 left-0 w-full z-50 border-b border-white/5 anim-float">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+     <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#00ff88,#00d4ff);">
+       <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="#0a0a0a" stroke-width="2.5">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+       </svg>
+      </div>
+      <span class="text-xl font-bold tracking-tight">Innō<span class="text-gradient">Vox</span></span>
+     </div>
+     <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+      <a href="#ideas-section" class="text-gray-400 hover:text-white transition-colors cursor-pointer" onclick="scrollToSection('ideas-section')">Ideas</a>
+      <a href="#discovery-section" class="text-gray-400 hover:text-white transition-colors cursor-pointer" onclick="scrollToSection('discovery-section')">Discover</a>
+      <a href="#how-section" class="text-gray-400 hover:text-white transition-colors cursor-pointer" onclick="scrollToSection('how-section')">How It Works</a>
+      <a href="#leaderboard-section" class="text-gray-400 hover:text-white transition-colors cursor-pointer" onclick="scrollToSection('leaderboard-section')">Leaderboard</a>
+     </div>
+     <div class="flex items-center gap-3">
+      <button class="btn-secondary px-4 py-2 rounded-lg text-sm hidden sm:block" onclick="openModal('login-modal')">Log In</button>
+      <button class="btn-primary px-4 py-2 rounded-lg text-sm" onclick="openModal('submit-modal')">Submit Idea</button>
+      <button class="md:hidden text-gray-400 hover:text-white" onclick="toggleMobileMenu()"><i data-lucide="menu" class="w-6 h-6"></i></button>
+     </div>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/5 px-4 pb-4">
+     <div class="flex flex-col gap-3 pt-3 text-sm">
+      <a class="text-gray-400 hover:text-white py-2 cursor-pointer" onclick="scrollToSection('ideas-section');toggleMobileMenu()">Ideas</a>
+      <a class="text-gray-400 hover:text-white py-2 cursor-pointer" onclick="scrollToSection('discovery-section');toggleMobileMenu()">Discover</a>
+      <a class="text-gray-400 hover:text-white py-2 cursor-pointer" onclick="scrollToSection('how-section');toggleMobileMenu()">How It Works</a>
+      <a class="text-gray-400 hover:text-white py-2 cursor-pointer" onclick="scrollToSection('leaderboard-section');toggleMobileMenu()">Leaderboard</a>
+     </div>
+    </div>
+   </nav>
+
+   <!-- HERO -->
+   <header class="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+    <div class="anim-float-d1">
+     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs font-medium text-gray-400 mb-8">
+      <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+      <span>Open Innovation Platform — Now in Beta</span>
+     </div>
+    </div>
+    <h1 class="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight leading-tight mb-6 anim-float-d2">
+     Your Ideas.<br><span class="text-gradient">AI-Powered Reality.</span>
+    </h1>
+    <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-10 anim-float-d3 leading-relaxed">
+     Submit ideas for AI products, let the community vote, and watch startups bring the best ones to life. Get rewarded for shaping the future.
+    </p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 anim-float-d4">
+     <button class="btn-primary px-8 py-3.5 rounded-xl text-base" onclick="openModal('submit-modal')">
+      <span class="flex items-center gap-2"><i data-lucide="lightbulb" class="w-5 h-5"></i> Submit Your Idea</span>
+     </button>
+     <button class="btn-secondary px-8 py-3.5 rounded-xl text-base" onclick="scrollToSection('how-section')">
+      <span class="flex items-center gap-2"><i data-lucide="play-circle" class="w-5 h-5"></i> See How It Works</span>
+     </button>
+    </div>
+    <!-- Live stats -->
+    <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto mt-16 anim-float-d5">
+     <div class="text-center">
+      <div class="text-2xl sm:text-3xl font-bold text-white font-mono">1,247</div>
+      <div class="text-xs text-gray-500 mt-1">Ideas Submitted</div>
+     </div>
+     <div class="text-center">
+      <div class="text-2xl sm:text-3xl font-bold text-white font-mono">89</div>
+      <div class="text-xs text-gray-500 mt-1">Startups Matched</div>
+     </div>
+     <div class="text-center">
+      <div class="text-2xl sm:text-3xl font-bold text-white font-mono">34</div>
+      <div class="text-xs text-gray-500 mt-1">Products Launched</div>
+     </div>
+    </div>
+   </header>
+
+   <!-- TRENDING IDEAS -->
+   <section id="ideas-section" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-24">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+     <div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-white">🔥 Trending Ideas</h2>
+      <p class="text-gray-500 text-sm mt-1">Community-voted. Startup-ready.</p>
+     </div>
+     <div class="flex gap-2 text-sm">
+      <button class="idea-tab tab-active px-4 py-2 rounded-lg cursor-pointer" data-tab="hot" onclick="switchIdeaTab(this)">Hot</button>
+      <button class="idea-tab text-gray-500 hover:text-gray-300 px-4 py-2 rounded-lg cursor-pointer" data-tab="new" onclick="switchIdeaTab(this)">New</button>
+      <button class="idea-tab text-gray-500 hover:text-gray-300 px-4 py-2 rounded-lg cursor-pointer" data-tab="rising" onclick="switchIdeaTab(this)">Rising</button>
+     </div>
+    </div>
+    <!-- Category filters -->
+    <div class="flex flex-wrap gap-2 mb-6" id="category-filters">
+     <button class="cat-filter tag-chip px-3 py-1 rounded-full text-xs font-medium cursor-pointer opacity-100" data-cat="all" onclick="filterCategory(this)">All</button>
+     <button class="cat-filter tag-chip px-3 py-1 rounded-full text-xs font-medium cursor-pointer opacity-50" data-cat="health" onclick="filterCategory(this)">🏥 Health</button>
+     <button class="cat-filter tag-chip px-3 py-1 rounded-full text-xs font-medium cursor-pointer opacity-50" data-cat="finance" onclick="filterCategory(this)">💰 Finance</button>
+     <button class="cat-filter tag-chip px-3 py-1 rounded-full text-xs font-medium cursor-pointer opacity-50" data-cat="education" onclick="filterCategory(this)">📚 Education</button>
+     <button class="cat-filter tag-chip px-3 py-1 rounded-full text-xs font-medium cursor-pointer opacity-50" data-cat="productivity" onclick="filterCategory(this)">⚡ Productivity</button>
+     <button class="cat-filter tag-chip px-3 py-1 rounded-full text-xs font-medium cursor-pointer opacity-50" data-cat="creative" onclick="filterCategory(this)">🎨 Creative</button>
+    </div>
+    <!-- Ideas grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="ideas-grid"></div>
+   </section>
+
+   <!-- HOW IT WORKS -->
+   <section id="how-section" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-24">
+    <div class="text-center mb-14">
+     <h2 class="text-2xl sm:text-3xl font-bold text-white">How It Works</h2>
+     <p class="text-gray-500 mt-2">From spark to product in four steps</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+     <div class="card-surface border-glow rounded-2xl p-6 text-center anim-float-d1">
+      <div class="step-number w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5 text-xl font-bold text-green-400">1</div>
+      <h3 class="text-white font-semibold text-lg mb-2">Submit</h3>
+      <p class="text-gray-400 text-sm leading-relaxed">Describe your AI product idea. Add category, tags, and the reward you'd love.</p>
+     </div>
+     <div class="card-surface border-glow rounded-2xl p-6 text-center anim-float-d2">
+      <div class="step-number w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5 text-xl font-bold text-cyan-400">2</div>
+      <h3 class="text-white font-semibold text-lg mb-2">Vote</h3>
+      <p class="text-gray-400 text-sm leading-relaxed">The community upvotes ideas. The best ones rise to the top of the feed.</p>
+     </div>
+     <div class="card-surface border-glow rounded-2xl p-6 text-center anim-float-d3">
+      <div class="step-number w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5 text-xl font-bold text-purple-400">3</div>
+      <h3 class="text-white font-semibold text-lg mb-2">Match</h3>
+      <p class="text-gray-400 text-sm leading-relaxed">Startups claim winning ideas. We match based on expertise and capacity.</p>
+     </div>
+     <div class="card-surface border-glow rounded-2xl p-6 text-center anim-float-d4">
+      <div class="step-number w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5 text-xl font-bold text-pink-400">4</div>
+      <h3 class="text-white font-semibold text-lg mb-2">Launch</h3>
+      <p class="text-gray-400 text-sm leading-relaxed">Built products go live on our discovery feed. Originators get rewarded.</p>
+     </div>
+    </div>
+   </section>
+
+   <!-- DISCOVERY FEED -->
+   <section id="discovery-section" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-24">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+     <div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-white">🚀 Just Launched</h2>
+      <p class="text-gray-500 text-sm mt-1">Products born from community ideas</p>
+     </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="products-grid"></div>
+   </section>
+
+   <!-- LEADERBOARD -->
+   <section id="leaderboard-section" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pb-24">
+    <div class="text-center mb-10">
+     <h2 class="text-2xl sm:text-3xl font-bold text-white">🏆 Top Contributors</h2>
+     <p class="text-gray-500 mt-2">The minds shaping AI's future</p>
+    </div>
+    <div class="max-w-2xl mx-auto">
+     <div class="card-surface border-glow rounded-2xl overflow-hidden">
+      <div class="grid grid-cols-12 gap-2 px-6 py-3 border-b border-white/5 text-xs text-gray-500 font-medium uppercase tracking-wider">
+       <div class="col-span-1">#</div>
+       <div class="col-span-5">Contributor</div>
+       <div class="col-span-3 text-center">Ideas</div>
+       <div class="col-span-3 text-right">Votes</div>
+      </div>
+      <div id="leaderboard-list"></div>
+     </div>
+    </div>
+   </section>
+
+   <!-- CTA SECTION -->
+   <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto pb-24 text-center">
+    <div class="card-surface border-glow rounded-3xl p-10 sm:p-14 glow-card">
+     <h2 class="text-2xl sm:text-4xl font-bold text-white mb-4">Ready to shape the future of AI?</h2>
+     <p class="text-gray-400 max-w-xl mx-auto mb-8">Your next idea could become the next breakthrough AI product. Join thousands of innovators already on InnōVox.</p>
+     <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <button class="btn-primary px-8 py-3.5 rounded-xl text-base" onclick="openModal('submit-modal')">
+       <span class="flex items-center gap-2"><i data-lucide="zap" class="w-5 h-5"></i> Get Started Free</span>
+      </button>
+      <button class="btn-secondary px-8 py-3.5 rounded-xl text-base" onclick="openModal('startup-modal')">
+       <span class="flex items-center gap-2"><i data-lucide="building" class="w-5 h-5"></i> I'm a Startup</span>
+      </button>
+     </div>
+    </div>
+   </section>
+
+   <!-- FOOTER -->
+   <footer class="border-t border-white/5 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto py-12">
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+      <div>
+       <div class="flex items-center gap-2 mb-4">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#00ff88,#00d4ff);">
+         <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="#0a0a0a" stroke-width="2.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+         </svg>
+        </div>
+        <span class="font-bold">InnōVox</span>
+       </div>
+       <p class="text-gray-500 text-sm">From idea to launch.<br>Community-driven AI innovation.</p>
+      </div>
+      <div>
+       <h4 class="text-white font-semibold text-sm mb-3">Platform</h4>
+       <ul class="space-y-2 text-sm text-gray-500">
+        <li><a class="hover:text-gray-300 cursor-pointer" onclick="scrollToSection('ideas-section')">Browse Ideas</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer" onclick="scrollToSection('discovery-section')">Discovery Feed</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer" onclick="scrollToSection('leaderboard-section')">Leaderboard</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer" onclick="openModal('startup-modal')">For Startups</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="text-white font-semibold text-sm mb-3">Company</h4>
+       <ul class="space-y-2 text-sm text-gray-500">
+        <li><a class="hover:text-gray-300 cursor-pointer">About</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer">Blog</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer">Careers</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer">Press</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="text-white font-semibold text-sm mb-3">Legal</h4>
+       <ul class="space-y-2 text-sm text-gray-500">
+        <li><a class="hover:text-gray-300 cursor-pointer">Privacy Policy</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer">Terms of Service</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer">GDPR Compliance</a></li>
+        <li><a class="hover:text-gray-300 cursor-pointer">IP Protection</a></li>
+       </ul>
+      </div>
+     </div>
+     <div class="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-600">
+      <span>© 2025 InnōVox. All rights reserved.</span>
+      <div class="flex items-center gap-4">
+       <a class="hover:text-gray-400 cursor-pointer"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+       <a class="hover:text-gray-400 cursor-pointer"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+       <a class="hover:text-gray-400 cursor-pointer"><i data-lucide="github" class="w-4 h-4"></i></a>
+      </div>
+     </div>
+    </div>
+   </footer>
+
+   <!-- SUBMIT IDEA MODAL -->
+   <div id="submit-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('submit-modal')"></div>
+    <div class="relative card-surface border-glow rounded-2xl w-full max-w-lg max-h-[90%] overflow-auto p-6 sm:p-8 anim-float">
+     <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold text-white">💡 Submit Your Idea</h3>
+      <button class="text-gray-500 hover:text-white" onclick="closeModal('submit-modal')"><i data-lucide="x" class="w-5 h-5"></i></button>
+     </div>
+     <form id="submit-form" onsubmit="handleIdeaSubmit(event)">
+      <div class="space-y-4">
+       <div>
+        <label for="idea-title" class="block text-sm font-medium text-gray-300 mb-1">Idea Title</label>
+        <input id="idea-title" type="text" required placeholder="e.g. AI-powered meal planner" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-green-500/50 text-sm">
+       </div>
+       <div>
+        <label for="idea-desc" class="block text-sm font-medium text-gray-300 mb-1">Description</label>
+        <textarea id="idea-desc" required rows="4" placeholder="Describe your AI product idea in detail..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-green-500/50 text-sm resize-none"></textarea>
+       </div>
+       <div class="grid grid-cols-2 gap-4">
+        <div>
+         <label for="idea-category" class="block text-sm font-medium text-gray-300 mb-1">Category</label>
+         <select id="idea-category" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-green-500/50 text-sm">
+          <option value="" class="bg-gray-900">Select...</option>
+          <option value="health" class="bg-gray-900">🏥 Health</option>
+          <option value="finance" class="bg-gray-900">💰 Finance</option>
+          <option value="education" class="bg-gray-900">📚 Education</option>
+          <option value="productivity" class="bg-gray-900">⚡ Productivity</option>
+          <option value="creative" class="bg-gray-900">🎨 Creative</option>
+         </select>
+        </div>
+        <div>
+         <label for="idea-reward" class="block text-sm font-medium text-gray-300 mb-1">Desired Reward</label>
+         <select id="idea-reward" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-green-500/50 text-sm">
+          <option value="" class="bg-gray-900">Select...</option>
+          <option value="money" class="bg-gray-900">💵 Monetary</option>
+          <option value="access" class="bg-gray-900">🔓 Free Access</option>
+          <option value="revenue" class="bg-gray-900">📈 Revenue Share</option>
+         </select>
+        </div>
+       </div>
+       <div>
+        <label for="idea-tags" class="block text-sm font-medium text-gray-300 mb-1">Tags <span class="text-gray-600">(comma separated)</span></label>
+        <input id="idea-tags" type="text" placeholder="e.g. nutrition, automation, wellness" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-green-500/50 text-sm">
+       </div>
+       <div class="flex items-start gap-2 text-xs text-gray-500">
+        <i data-lucide="shield-check" class="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0"></i>
+        <span>Your idea is timestamped upon submission for IP protection. GDPR-compliant data handling applies.</span>
+       </div>
+       <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-base">
+        <span class="flex items-center justify-center gap-2"><i data-lucide="send" class="w-5 h-5"></i> Submit Idea</span>
+       </button>
+      </div>
+     </form>
+    </div>
+   </div>
+
+   <!-- LOGIN MODAL -->
+   <div id="login-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('login-modal')"></div>
+    <div class="relative card-surface border-glow rounded-2xl w-full max-w-sm p-6 sm:p-8 anim-float">
+     <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold text-white">Welcome back</h3>
+      <button class="text-gray-500 hover:text-white" onclick="closeModal('login-modal')"><i data-lucide="x" class="w-5 h-5"></i></button>
+     </div>
+     <form onsubmit="handleLogin(event)">
+      <div class="space-y-4">
+       <button type="button" class="w-full flex items-center justify-center gap-3 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white hover:bg-white/10 transition text-sm" onclick="showToast('OAuth login — demo mode','info');closeModal('login-modal')">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+         <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+         <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+         <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+       </button>
+       <div class="relative flex items-center gap-4 text-xs text-gray-600">
+        <div class="flex-1 border-t border-white/10"></div><span>or</span><div class="flex-1 border-t border-white/10"></div>
+       </div>
+       <div>
+        <label for="login-email" class="block text-sm font-medium text-gray-300 mb-1">Email</label>
+        <input id="login-email" type="email" required placeholder="you@example.com" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-green-500/50 text-sm">
+       </div>
+       <div>
+        <label for="login-pw" class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+        <input id="login-pw" type="password" required placeholder="••••••••" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-green-500/50 text-sm">
+       </div>
+       <p class="text-xs text-gray-600 text-center">This is a demo — no real authentication occurs.</p>
+       <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-base">Log In</button>
+      </div>
+     </form>
+    </div>
+   </div>
+
+   <!-- STARTUP MODAL -->
+   <div id="startup-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('startup-modal')"></div>
+    <div class="relative card-surface border-glow rounded-2xl w-full max-w-lg max-h-[90%] overflow-auto p-6 sm:p-8 anim-float">
+     <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold text-white">🏢 Startup Registration</h3>
+      <button class="text-gray-500 hover:text-white" onclick="closeModal('startup-modal')"><i data-lucide="x" class="w-5 h-5"></i></button>
+     </div>
+     <form onsubmit="handleStartupReg(event)">
+      <div class="space-y-4">
+       <div>
+        <label for="su-name" class="block text-sm font-medium text-gray-300 mb-1">Company Name</label>
+        <input id="su-name" type="text" required placeholder="Your startup name" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-green-500/50 text-sm">
+       </div>
+       <div>
+        <label for="su-focus" class="block text-sm font-medium text-gray-300 mb-1">AI Focus Area</label>
+        <select id="su-focus" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-green-500/50 text-sm">
+         <option value="" class="bg-gray-900">Select...</option>
+         <option value="nlp" class="bg-gray-900">Natural Language Processing</option>
+         <option value="cv" class="bg-gray-900">Computer Vision</option>
+         <option value="ml" class="bg-gray-900">Machine Learning / Data</option>
+         <option value="generative" class="bg-gray-900">Generative AI</option>
+         <option value="robotics" class="bg-gray-900">Robotics / Automation</option>
+        </select>
+       </div>
+       <div>
+        <label for="su-website" class="block text-sm font-medium text-gray-300 mb-1">Website</label>
+        <input id="su-website" type="url" placeholder="https://yourstartup.com" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-green-500/50 text-sm">
+       </div>
+       <div>
+        <label for="su-desc" class="block text-sm font-medium text-gray-300 mb-1">About Your Startup</label>
+        <textarea id="su-desc" rows="3" placeholder="What does your startup build?" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-green-500/50 text-sm resize-none"></textarea>
+       </div>
+       <p class="text-xs text-gray-600 text-center">This is a demo — no real registration occurs.</p>
+       <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-base">
+        <span class="flex items-center justify-center gap-2"><i data-lucide="building" class="w-5 h-5"></i> Register Startup</span>
+       </button>
+      </div>
+     </form>
+    </div>
+   </div>
+  </div>
+
+  <script>
+  // ========== DATA ==========
+  const ideasData = [
+    { id: 1, title: "AI Therapist Companion", desc: "A conversational AI that provides mental health support between therapy sessions, tracking mood patterns and suggesting coping techniques.", category: "health", tags: ["mental-health", "chatbot", "wellness"], reward: "revenue", votes: 842, author: "Sarah Chen", avatar: "SC", time: "2h ago", status: "matched", startup: "MindBridge AI" },
+    { id: 2, title: "Smart Budget Narrator", desc: "An AI that reads your bank transactions and narrates your spending habits like a sports commentator, making budgeting fun and engaging.", category: "finance", tags: ["fintech", "gamification", "nlp"], reward: "access", votes: 631, author: "Marcus Johnson", avatar: "MJ", time: "5h ago", status: "voting", startup: null },
+    { id: 3, title: "Adaptive Homework Tutor", desc: "AI that watches a student struggle in real time and adjusts explanations to match their learning style, like having a personal tutor on demand.", category: "education", tags: ["edtech", "personalization", "tutoring"], reward: "money", votes: 574, author: "Léa Dupont", avatar: "LD", time: "8h ago", status: "voting", startup: null },
+    { id: 4, title: "Meeting Ghost Writer", desc: "Sits in your video calls, generates real-time summaries, action items, and follow-up emails. You never take notes again.", category: "productivity", tags: ["meetings", "automation", "nlp"], reward: "access", votes: 498, author: "James Okoye", avatar: "JO", time: "12h ago", status: "voting", startup: null },
+    { id: 5, title: "AI Color Palette from Mood", desc: "Describe your mood or paste a poem, and it generates a complete design palette with typography suggestions for creative projects.", category: "creative", tags: ["design", "generative", "color"], reward: "revenue", votes: 412, author: "Yuki Tanaka", avatar: "YT", time: "1d ago", status: "voting", startup: null },
+    { id: 6, title: "Symptom-to-Specialist Router", desc: "Describe symptoms in plain language and get matched to the right medical specialist, with wait time estimates and telehealth options.", category: "health", tags: ["healthcare", "routing", "accessibility"], reward: "money", votes: 389, author: "Priya Sharma", avatar: "PS", time: "1d ago", status: "voting", startup: null },
+  ];
+
+  const productsData = [
+    { id: 1, name: "SleepSync AI", tagline: "Your circadian rhythm, decoded.", category: "Health", originator: "Sarah Chen", startup: "NeuroRest Labs", gradient: "from-emerald-500 to-teal-600", icon: "moon" },
+    { id: 2, name: "PennyWise", tagline: "AI that makes saving money addictive.", category: "Finance", originator: "Marcus Johnson", startup: "FinLoom", gradient: "from-amber-500 to-orange-600", icon: "piggy-bank" },
+    { id: 3, name: "SketchMind", tagline: "Think it. Sketch it. Ship it.", category: "Creative", originator: "Yuki Tanaka", startup: "Artisan AI", gradient: "from-violet-500 to-purple-600", icon: "palette" },
+  ];
+
+  const leaderboardData = [
+    { rank: 1, name: "Sarah Chen", ideas: 23, votes: 4821, badge: "🥇" },
+    { rank: 2, name: "Marcus Johnson", ideas: 19, votes: 3654, badge: "🥈" },
+    { rank: 3, name: "Léa Dupont", ideas: 17, votes: 2987, badge: "🥉" },
+    { rank: 4, name: "James Okoye", ideas: 15, votes: 2341, badge: "" },
+    { rank: 5, name: "Yuki Tanaka", ideas: 14, votes: 2105, badge: "" },
+  ];
+
+  let votedIds = new Set();
+  let currentCategory = 'all';
+
+  // ========== RENDERING ==========
+  function renderIdeas() {
+    const grid = document.getElementById('ideas-grid');
+    const filtered = currentCategory === 'all' ? ideasData : ideasData.filter(i => i.category === currentCategory);
+    grid.innerHTML = '';
+    filtered.forEach((idea, i) => {
+      const hasVoted = votedIds.has(idea.id);
+      const rewardLabels = { money: '💵 Monetary', access: '🔓 Free Access', revenue: '📈 Revenue Share' };
+      const statusColors = { matched: 'bg-green-500/20 text-green-400', voting: 'bg-cyan-500/20 text-cyan-400' };
+      const statusLabels = { matched: 'Matched', voting: 'Voting' };
+      const card = document.createElement('div');
+      card.className = `card-surface border-glow rounded-2xl p-5 flex flex-col gap-4 anim-float`;
+      card.style.animationDelay = `${i * 0.08}s`;
+      card.setAttribute('data-idea-id', idea.id);
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold" style="background:linear-gradient(135deg,#00ff88,#00d4ff);color:#0a0a0a;">${idea.avatar}</div>
+            <div>
+              <div class="text-sm font-semibold text-white">${idea.author}</div>
+              <div class="text-xs text-gray-600">${idea.time}</div>
+            </div>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full ${statusColors[idea.status]}">${statusLabels[idea.status]}</span>
+        </div>
+        <div>
+          <h3 class="text-white font-bold text-base mb-1.5">${idea.title}</h3>
+          <p class="text-gray-400 text-sm leading-relaxed line-clamp-3">${idea.desc}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${idea.tags.map(t => `<span class="tag-chip px-2 py-0.5 rounded-full text-xs">${t}</span>`).join('')}
+        </div>
+        <div class="flex items-center justify-between mt-auto pt-3 border-t border-white/5">
+          <div class="flex items-center gap-3">
+            <button class="vote-btn flex items-center gap-1.5 text-sm ${hasVoted ? 'voted' : 'text-gray-500 hover:text-green-400'}" onclick="toggleVote(${idea.id})">
+              <i data-lucide="chevron-up" class="w-5 h-5"></i>
+              <span class="font-mono font-bold" id="vote-count-${idea.id}">${idea.votes}</span>
+            </button>
+            <button class="text-gray-600 hover:text-gray-300 flex items-center gap-1 text-xs"><i data-lucide="message-circle" class="w-4 h-4"></i></button>
+            <button class="text-gray-600 hover:text-gray-300 flex items-center gap-1 text-xs"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
+          </div>
+          <span class="reward-chip px-2 py-0.5 rounded-full text-xs">${rewardLabels[idea.reward]}</span>
+        </div>
+        ${idea.startup ? `<div class="flex items-center gap-2 bg-green-500/5 border border-green-500/15 rounded-xl px-3 py-2 text-xs"><i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i><span class="text-green-300">Claimed by <strong>${idea.startup}</strong></span></div>` : ''}
+      `;
+      grid.appendChild(card);
+    });
+    lucide.createIcons();
+  }
+
+  function renderProducts() {
+    const grid = document.getElementById('products-grid');
+    grid.innerHTML = '';
+    productsData.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'product-card card-surface border-glow rounded-2xl overflow-hidden anim-float';
+      card.style.animationDelay = `${i * 0.1}s`;
+      card.innerHTML = `
+        <div class="h-36 bg-gradient-to-br ${p.gradient} flex items-center justify-center">
+          <i data-lucide="${p.icon}" class="w-14 h-14 text-white/80"></i>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="tag-chip px-2 py-0.5 rounded-full text-xs">${p.category}</span>
+            <span class="text-xs text-gray-600">Just launched</span>
+          </div>
+          <h3 class="text-white font-bold text-lg mb-1">${p.name}</h3>
+          <p class="text-gray-400 text-sm mb-4">${p.tagline}</p>
+          <div class="flex items-center justify-between text-xs text-gray-500">
+            <span>💡 Idea by <span class="text-gray-300">${p.originator}</span></span>
+            <span>🏢 Built by <span class="text-gray-300">${p.startup}</span></span>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    lucide.createIcons();
+  }
+
+  function renderLeaderboard() {
+    const list = document.getElementById('leaderboard-list');
+    list.innerHTML = '';
+    leaderboardData.forEach((u, i) => {
+      const row = document.createElement('div');
+      row.className = `grid grid-cols-12 gap-2 px-6 py-4 items-center ${i < leaderboardData.length - 1 ? 'border-b border-white/5' : ''} hover:bg-white/[0.02] transition anim-slide`;
+      row.style.animationDelay = `${i * 0.08}s`;
+      row.innerHTML = `
+        <div class="col-span-1 text-sm font-mono ${i < 3 ? 'text-green-400' : 'text-gray-500'}">${u.badge || u.rank}</div>
+        <div class="col-span-5 flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background:linear-gradient(135deg,#00ff88,#00d4ff);color:#0a0a0a;">${u.name.split(' ').map(n=>n[0]).join('')}</div>
+          <span class="text-sm text-white font-medium">${u.name}</span>
+        </div>
+        <div class="col-span-3 text-center text-sm font-mono text-gray-400">${u.ideas}</div>
+        <div class="col-span-3 text-right text-sm font-mono text-green-400">${u.votes.toLocaleString()}</div>
+      `;
+      list.appendChild(row);
+    });
+    lucide.createIcons();
+  }
+
+  // ========== INTERACTIONS ==========
+  function toggleVote(id) {
+    const idea = ideasData.find(i => i.id === id);
+    if (!idea) return;
+    if (votedIds.has(id)) {
+      votedIds.delete(id);
+      idea.votes--;
+    } else {
+      votedIds.add(id);
+      idea.votes++;
+      showToast('Vote registered!', 'success');
+    }
+    const el = document.getElementById(`vote-count-${id}`);
+    if (el) {
+      el.textContent = idea.votes;
+      el.classList.remove('count-bump');
+      void el.offsetWidth;
+      el.classList.add('count-bump');
+    }
+    const card = document.querySelector(`[data-idea-id="${id}"] .vote-btn`);
+    if (card) {
+      card.classList.toggle('voted', votedIds.has(id));
+      card.classList.toggle('text-gray-500', !votedIds.has(id));
+    }
+  }
+
+  function switchIdeaTab(btn) {
+    document.querySelectorAll('.idea-tab').forEach(t => t.classList.remove('tab-active'));
+    btn.classList.add('tab-active');
+    if (btn.dataset.tab === 'new') ideasData.sort((a,b) => a.id - b.id);
+    else if (btn.dataset.tab === 'rising') ideasData.sort((a,b) => b.id - a.id);
+    else ideasData.sort((a,b) => b.votes - a.votes);
+    renderIdeas();
+  }
+
+  function filterCategory(btn) {
+    document.querySelectorAll('.cat-filter').forEach(f => f.classList.add('opacity-50'));
+    btn.classList.remove('opacity-50');
+    btn.classList.add('opacity-100');
+    currentCategory = btn.dataset.cat;
+    renderIdeas();
+  }
+
+  function handleIdeaSubmit(e) {
+    e.preventDefault();
+    closeModal('submit-modal');
+    showToast('Idea submitted! Timestamped for IP protection. 🛡️', 'success');
+    document.getElementById('submit-form').reset();
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    closeModal('login-modal');
+    showToast('Logged in — demo mode', 'info');
+  }
+
+  function handleStartupReg(e) {
+    e.preventDefault();
+    closeModal('startup-modal');
+    showToast('Startup registered — demo mode', 'info');
+  }
+
+  // ========== UTILS ==========
+  function openModal(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+    lucide.createIcons();
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    el.classList.add('hidden');
+    el.classList.remove('flex');
+  }
+
+  function toggleMobileMenu() {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  }
+
+  function scrollToSection(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showToast(msg, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type} font-sora`;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(40px)';
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+  // ========== INIT ==========
+  renderIdeas();
+  renderProducts();
+  renderLeaderboard();
+  lucide.createIcons();
+  </script>
+ </body>
+</html>
